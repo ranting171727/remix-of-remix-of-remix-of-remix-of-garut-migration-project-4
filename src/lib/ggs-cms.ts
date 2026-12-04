@@ -42,5 +42,22 @@ export const ggsDiscountListSchema = z.array(ggsDiscountSchema).max(100);
 export const ggsCmsSaveSchema = z.discriminatedUnion("key", [
   z.object({ key: z.literal("jadwal"), data: ggsScheduleSchema }),
   z.object({ key: z.literal("diskon"), data: ggsDiscountListSchema }),
+  z.object({ key: z.literal("layanan"), data: z.lazy(() => ggsLayananSchema) }),
 ]);
 export type GgsCmsSave = z.infer<typeof ggsCmsSaveSchema>;
+
+/** Menu "Layanan": both studios' price lists, in the same shape as pricelist-pria/wanita.json. */
+const ggsLayananSection = z.object({
+  group: z.string().trim().min(1).max(60),
+  title: z.string().trim().min(1).max(80),
+  note: z.string().trim().max(200).optional(),
+  items: z.array(z.tuple([
+    z.string().trim().min(1).max(120),
+    z.string().trim().regex(/\d/, "Harga harus berisi angka").max(40),
+  ]).rest(z.string().trim().max(200))).max(100),
+});
+export const ggsLayananSchema = z.object({
+  pria: z.array(ggsLayananSection).max(40),
+  wanita: z.array(ggsLayananSection).max(40),
+});
+export type GgsLayanan = z.infer<typeof ggsLayananSchema>;

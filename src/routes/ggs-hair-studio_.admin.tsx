@@ -5,7 +5,9 @@ import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, type CSSProperties, type FormEvent } from "react";
-import { Calculator, DatabaseBackup, UserCheck, HandCoins, LayoutDashboard, Menu, ReceiptText, TicketPercent, Trophy, X, LogOut, Plus, Trash2, Save, ExternalLink, Search, ChevronDown } from "lucide-react";
+import { Calculator, DatabaseBackup, UserCheck, HandCoins, LayoutDashboard, Menu, ReceiptText, TicketPercent, Trophy, X, LogOut, Plus, Trash2, Save, ExternalLink, Search, ChevronDown, Scissors, Pencil } from "lucide-react";
+import { layananTersimpan } from "@/lib/ggs-layanan";
+import type { GgsLayanan } from "@/lib/ggs-cms";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -94,6 +96,7 @@ const MENU = [
   { id: "dashboard", grup: "LAPORAN", label: "Dashboard", info: "Omzet dan transaksi kasir per periode, untuk Cowok dan Cewek.", Icon: LayoutDashboard },
   { id: "backup", grup: "LAPORAN", label: "Backup data", info: "Unduh semua data GGS ke satu file, atau pulihkan dari file backup.", Icon: DatabaseBackup },
   { id: "diskon", grup: "WEB GGS", label: "Diskon", info: "Promo yang tampil di beranda dan halaman diskon.", Icon: TicketPercent },
+  { id: "layanan", grup: "WEB GGS", label: "Layanan", info: "Tambah dan ubah layanan beserta harganya. Dipakai di web GGS dan menu Kasir.", Icon: Scissors },
 ] as const;
 type MenuId = (typeof MENU)[number]["id"];
 
@@ -113,6 +116,7 @@ function EditorGgs() {
   const row = (key: string) => q.data?.find((r) => r.key === key);
   const diskon = row("diskon") ? (JSON.parse(row("diskon")!.data) as Diskon[]) : (bawaanDiskon as Diskon[]);
   const jadwal = row("jadwal") ? (JSON.parse(row("jadwal")!.data) as Jadwal) : (bawaanJadwal as Jadwal);
+  const layananCms = row("layanan") ? JSON.parse(row("layanan")!.data) as unknown : undefined;
   const aktif = MENU.find((m) => m.id === tab) ?? MENU[0];
   const item = "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[13px] font-medium transition-colors";
   return (
@@ -187,7 +191,7 @@ function EditorGgs() {
               </button>
             ))}
           </div>
-          {tab === "kasir" ? <KasirGgs studio={studio} diskon={diskon} /> : tab === "bagi" ? <BagiHasilGgs studio={studio} /> : q.isLoading ? <p>Memuat…</p> : q.isError ? <p role="alert">Data belum bisa dimuat. Muat ulang halaman.</p> : tab === "karyawan" ? (<>
+          {tab === "kasir" ? <KasirGgs studio={studio} diskon={diskon} layananCms={layananCms} /> : tab === "bagi" ? <BagiHasilGgs studio={studio} /> : q.isLoading ? <p>Memuat…</p> : q.isError ? <p role="alert">Data belum bisa dimuat. Muat ulang halaman.</p> : tab === "karyawan" ? (<>
             {row("jadwal")?.updatedAt && <p className="mb-3 text-xs text-muted-foreground" role="status">Jadwal tersimpan · {new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", dateStyle: "medium", timeStyle: "short" }).format(new Date(row("jadwal")?.updatedAt ?? ""))}</p>}
             <div className="mb-4 grid w-full max-w-lg grid-cols-2 overflow-hidden rounded-lg border border-[#d8c9b8] bg-white text-sm font-semibold" role="tablist" aria-label="Bagian karyawan">
               {([["status", "Hari ini · penuh / kosong"], ["jadwal", "Jadwal tetap"]] as const).map(([id, l]) => (
@@ -199,6 +203,8 @@ function EditorGgs() {
               ? <StatusKaryawanGgs studio={studio} jadwal={jadwal} />
               : <EditorJadwal key={row("jadwal")?.updatedAt ?? "bawaan"} studio={studio} awal={jadwal} />}
           </>
+          ) : tab === "layanan" ? (
+            <EditorLayanan key={(row("layanan")?.updatedAt ?? "bawaan") + studio} studio={studio} awal={layananTersimpan(layananCms)} />
           ) : (
             <EditorDiskon studio={studio} awal={diskon} />
           )}
@@ -378,6 +384,80 @@ function EditorDiskon({ awal, studio }: { awal: Diskon[]; studio: Studio }) {
         if (!valid.success) { s.setPesan("Lengkapi nama, label, harga promo, dan tanggal setiap diskon."); return; }
         s.m.mutate({ key: "diskon", data: valid.data });
       }} />
+    </section>
+  );
+}
+
+type Bagian = GgsLayanan["pria"][number];
+type Ubahan = { bagian: number; baris: number | null; nama: string; harga: string; ket: string };
+
+function EditorLayanan({ awal, studio }: { awal: GgsLayanan; studio: Studio }) {
+  const [daftar, setDaftar] = useState<Bagian[]>(awal[studio]);
+  const [edit, setEdit] = useState<Ubahan | null>(null);
+  const [kategoriBaru, setKategoriBaru] = useState("");
+  const s = useSimpan();
+  const berubah = JSON.stringify(daftar) !== JSON.stringify(awal[studio]);
+  const ganti = (next: Bagian[]) => { s.setPesan(""); setDaftar(next); };
+  function simpanBaris(e: FormEvent) {
+    e.preventDefault();
+    if (!edit) return;
+    const nama = edit.nama.trim(), harga = edit.harga.trim(), ket = edit.ket.trim();
+    if (!nama || !/\d/.test(harga)) { s.setPesan("Isi nama layanan dan harga (angka)."); return; }
+    const baris = (ket ? [nama, harga, ket] : [nama, harga]) as Bagian["items"][number];
+    ganti(daftar.map((b, i) => i !== edit.bagian ? b : {
+      ...b, items: edit.baris === null ? [...b.items, baris] : b.items.map((x, j) => (j === edit.baris ? baris : x)),
+    }));
+    setEdit(null);
+  }
+  function tambahKategori() {
+    const t = kategoriBaru.trim();
+    if (!t) return;
+    ganti([...daftar, { group: t, title: t, items: [] }]);
+    setKategoriBaru("");
+  }
+  return (
+    <section>
+      <p className="mb-4 text-sm text-muted-foreground">Harga boleh ditulis seperti di daftar harga, mis. <b>35.000</b>, <b>50.000 – 100.000</b>, atau <b>Mulai 100.000</b>.</p>
+      <div className="space-y-4">
+        {daftar.map((b, bi) => (
+          <div key={bi} className="rounded-xl border border-border bg-card p-4" data-testid={`layanan-kategori-${bi}`}>
+            <div className="mb-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+              <h2 className="truncate font-semibold text-(--ggs-aksen)">{b.title} <span className="text-sm font-normal text-muted-foreground">· {b.items.length} layanan</span></h2>
+              <Button size="sm" variant="outline" onClick={() => setEdit({ bagian: bi, baris: null, nama: "", harga: "", ket: "" })}><Plus />Tambah layanan</Button>
+            </div>
+            <ul className="divide-y divide-border">
+              {b.items.map(([nama, harga, ket], ri) => (
+                <li key={ri} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-2">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">{nama}</p>
+                    <p className="truncate text-xs text-muted-foreground">Rp{harga}{ket ? ` · ${ket}` : ""}</p>
+                  </div>
+                  <div className="flex shrink-0 gap-1">
+                    <Button size="icon" variant="ghost" aria-label={`Ubah ${nama}`} onClick={() => setEdit({ bagian: bi, baris: ri, nama, harga, ket: ket ?? "" })}><Pencil /></Button>
+                    <KonfirmasiHapus judul={`Hapus ${nama}?`} keterangan="Layanan hilang dari web GGS dan Kasir setelah perubahan disimpan."
+                      onHapus={() => ganti(daftar.map((x, i) => i !== bi ? x : { ...x, items: x.items.filter((_, j) => j !== ri) }))}>
+                      <Button size="icon" variant="ghost" aria-label={`Hapus ${nama}`}><Trash2 /></Button>
+                    </KonfirmasiHapus>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            {edit && edit.bagian === bi && (
+              <form onSubmit={simpanBaris} className="mt-3 grid gap-2 rounded-lg bg-muted/50 p-3 sm:grid-cols-[2fr_1fr_2fr_auto]">
+                <Input aria-label="Nama layanan" placeholder="Nama layanan" value={edit.nama} maxLength={120} onChange={(e) => setEdit({ ...edit, nama: e.target.value })} autoFocus />
+                <Input aria-label="Harga" placeholder="Harga, mis. 35.000" value={edit.harga} maxLength={40} onChange={(e) => setEdit({ ...edit, harga: e.target.value })} />
+                <Input aria-label="Keterangan" placeholder="Keterangan (boleh kosong)" value={edit.ket} maxLength={200} onChange={(e) => setEdit({ ...edit, ket: e.target.value })} />
+                <div className="flex gap-2"><Button type="submit">{edit.baris === null ? "Tambah" : "Ubah"}</Button><Button type="button" variant="ghost" onClick={() => setEdit(null)}>Batal</Button></div>
+              </form>
+            )}
+          </div>
+        ))}
+      </div>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Input aria-label="Kategori baru" placeholder="Nama kategori baru" value={kategoriBaru} maxLength={80} onChange={(e) => setKategoriBaru(e.target.value)} className="max-w-xs bg-card" />
+        <Button variant="outline" onClick={tambahKategori}><Plus />Tambah kategori</Button>
+      </div>
+      <TombolSimpan s={s} disabled={!berubah} onClick={() => s.m.mutate({ key: "layanan", data: { ...awal, [studio]: daftar } })} />
     </section>
   );
 }

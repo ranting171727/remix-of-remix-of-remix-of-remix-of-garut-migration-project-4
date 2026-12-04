@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 // Public read of only the GGS schedule and discounts shown on the public GGS site; the table itself is not publicly readable.
-const PUBLIC_KEYS = ["jadwal", "diskon"];
+const PUBLIC_KEYS = ["jadwal", "diskon", "layanan"];
 
 export const Route = createFileRoute("/api/ggs/cms")({
   server: {

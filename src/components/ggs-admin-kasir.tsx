@@ -11,7 +11,7 @@ import { normalisasiWa } from "@/lib/ggs-wa";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import CONTENT from "@/data/ggs-hair-studio-content.json";
+import { daftarLayanan } from "@/lib/ggs-layanan";
 import { batalkanPenjualanGgs, catatPenjualanGgs, daftarPenjualanGgs } from "@/lib/ggs-admin.functions";
 import { bagiHasil, kembalian, ringkasanPenjualan, rupiah, totalPenjualan, type GgsSale, type GgsShare } from "@/lib/ggs-kasir";
 import { activeDiscounts, discountDateAllowed, discountOfferPrice, discountPrice, jakartaToday, type GgsDiscount } from "../../scripts/ggs-hair-studio/diskon";
@@ -21,7 +21,7 @@ export type Studio = "pria" | "wanita";
 type Baris = { key: string; name: string; price: number; qty: number; discountId?: string; discountMin?: number };
 type Bayar = GgsSale["payment"];
 
-const LAYANAN = CONTENT.services
+const keKasir = (saved: unknown) => daftarLayanan(saved)
   .filter((s) => s.active)
   .map((s) => ({ key: `s${s.id}`, name: s.name, category: s.category, price: s.price, audience: s.audience as Studio }));
 const BAYAR: { id: Bayar; label: string }[] = [{ id: "tunai", label: "Tunai" }, { id: "qris", label: "QRIS" }, { id: "transfer", label: "Transfer" }];
@@ -33,7 +33,7 @@ const jam = (iso: string) => new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/
 const angka = (v: string) => Math.max(0, Math.round(Number(v) || 0));
 const kartu = "rounded-2xl border border-black/5 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,.04),0_8px_24px_-12px_rgba(0,0,0,.12)] sm:p-5";
 
-export function KasirGgs({ studio, diskon }: { studio: Studio; diskon: GgsDiscount[] }) {
+export function KasirGgs({ studio, diskon, layananCms }: { studio: Studio; diskon: GgsDiscount[]; layananCms?: unknown }) {
   const qc = useQueryClient();
   const catat = useServerFn(catatPenjualanGgs);
   const daftar = useServerFn(daftarPenjualanGgs);
@@ -65,7 +65,7 @@ export function KasirGgs({ studio, diskon }: { studio: Studio; diskon: GgsDiscou
   const bagian = bagiHasil(total, share);
   const anggota = TEAM_GROUPS.find((g) => g.id === studio)?.members ?? [];
   const diskonAktif = activeDiscounts(diskon, today).filter((d) => d.audience === studio && discountDateAllowed(d, today));
-  const layanan = useMemo(() => LAYANAN.filter((s) => s.audience === studio), [studio]);
+  const layanan = useMemo(() => keKasir(layananCms).filter((s) => s.audience === studio), [studio, layananCms]);
   const daftarKategori = useMemo(() => [...new Set(layanan.map((s) => s.category))], [layanan]);
   const kata = cari.trim().toLowerCase();
   const tampil = layanan.filter((s) => (!kategori[studio] || s.category === kategori[studio]) && (!kata || `${s.name} ${s.category}`.toLowerCase().includes(kata)));
