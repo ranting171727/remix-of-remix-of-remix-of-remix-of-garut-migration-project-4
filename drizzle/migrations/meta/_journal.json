@@ -8,6 +8,13 @@
       "when": 1796418090400,
       "tag": "0000_remaining_content_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796418254154,
+      "tag": "0001_missing_app_tables",
+      "breakpoints": true
     }
   ]
 }
