@@ -1,5 +1,13 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796445487304,
+      "tag": "0000_admin_allowlist_trigger",
+      "breakpoints": true
+    }
+  ]
 }
