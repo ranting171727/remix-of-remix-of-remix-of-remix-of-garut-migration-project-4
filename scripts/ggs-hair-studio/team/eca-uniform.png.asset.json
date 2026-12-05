@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "46f63ddf-a1fa-45b9-b20f-31f29b007dea",
-  "project_id": "3f38a9a3-9190-4def-86cb-d26ac8b9c6c3",
-  "url": "/__l5e/assets-v1/46f63ddf-a1fa-45b9-b20f-31f29b007dea/eca-original-hair-uniform.png",
-  "r2_key": "a/v1/3f38a9a3-9190-4def-86cb-d26ac8b9c6c3/46f63ddf-a1fa-45b9-b20f-31f29b007dea/eca-original-hair-uniform.png",
-  "original_filename": "eca-original-hair-uniform.png",
-  "size": 2797585,
   "content_type": "image/png",
-  "created_at": "2026-12-05T04:18:07Z"
+  "created_at": "2026-12-05T04:18:07Z",
+  "original_filename": "eca-original-hair-uniform.png",
+  "project_id": "4a4841e9-d600-4781-aef5-0f0f845d64cb",
+  "r2_key": "a/v1/4a4841e9-d600-4781-aef5-0f0f845d64cb/46f63ddf-a1fa-45b9-b20f-31f29b007dea/eca-original-hair-uniform.png",
+  "size": 2797585,
+  "url": "/__l5e/assets-v1/46f63ddf-a1fa-45b9-b20f-31f29b007dea/eca-original-hair-uniform.png",
+  "version": 1
 }

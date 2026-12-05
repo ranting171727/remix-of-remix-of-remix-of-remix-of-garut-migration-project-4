@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "3aa1fd77-5121-4d1d-8895-da337f3a5fef",
-  "project_id": "3f38a9a3-9190-4def-86cb-d26ac8b9c6c3",
-  "url": "/__l5e/assets-v1/3aa1fd77-5121-4d1d-8895-da337f3a5fef/eca-original-hair-final.jpg",
-  "r2_key": "a/v1/3f38a9a3-9190-4def-86cb-d26ac8b9c6c3/3aa1fd77-5121-4d1d-8895-da337f3a5fef/eca-original-hair-final.jpg",
-  "original_filename": "eca-original-hair-final.jpg",
-  "size": 548047,
   "content_type": "image/jpeg",
-  "created_at": "2026-12-05T04:23:13Z"
+  "created_at": "2026-12-05T04:23:13Z",
+  "original_filename": "eca-original-hair-final.jpg",
+  "project_id": "4a4841e9-d600-4781-aef5-0f0f845d64cb",
+  "r2_key": "a/v1/4a4841e9-d600-4781-aef5-0f0f845d64cb/3aa1fd77-5121-4d1d-8895-da337f3a5fef/eca-original-hair-final.jpg",
+  "size": 548047,
+  "url": "/__l5e/assets-v1/3aa1fd77-5121-4d1d-8895-da337f3a5fef/eca-original-hair-final.jpg",
+  "version": 1
 }
