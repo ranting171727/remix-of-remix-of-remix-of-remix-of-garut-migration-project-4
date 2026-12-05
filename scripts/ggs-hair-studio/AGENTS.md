@@ -27,3 +27,4 @@
 - Kasir stores one active CMS discount per sale; the server rechecks studio, date and item; why: clicks record valid redemptions without public writes.
 - GGS admin studio colours (Cowok black, Cewek pink) are defined once on the studio list and exposed as CSS variables on the admin content area; why: every admin panel must show which studio is open without repeating colour values.
 - The GGS admin cashier fills the content width with a fluid service grid and a clamped order column; why: no empty space on wide screens and no overflow on phones.
+- The GGS home "Home Service Massage" section (`patch-home-massage.mjs`, after `patch-jadwal.mjs`) maps each service to a women's pricelist row by name via `ggs-home-massage-data.ts` (tested), read from the live CMS list; why: the owner wants normal pricelist prices that follow admin edits.
