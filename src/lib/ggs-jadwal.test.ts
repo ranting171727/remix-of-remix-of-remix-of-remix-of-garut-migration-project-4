@@ -99,6 +99,14 @@ describe("GGS staff schedule", () => {
     expect(scheduleForDay(schedule, "not-a-member", "2026-12-05").status).toBe("libur");
   });
 
+  it("schedules Eca in Beauty from Tuesday through Sunday, 10:00 to 20:00", () => {
+    const eca = schedule.staff.find((member) => member.id === "eca");
+    expect(eca).toMatchObject({ weekdays: [2, 3, 4, 5, 6, 0], from: "10:00", to: "20:00" });
+    expect(TEAM_GROUPS.find((group) => group.id === "wanita")?.members.find((member) => member.id === "eca")).toMatchObject({ name: "Eca", role: "Hair Stylist" });
+    expect(scheduleForDay(schedule, "eca", "2026-12-07").status).toBe("libur");
+    expect(scheduleForDay(schedule, "eca", "2026-12-06").status).toBe("masuk");
+  });
+
   it("follows the owner's week: Monday is admin only, and Ahong is off on Sunday 6 December", () => {
     const now = new Date("2026-12-04T04:00:00Z");
     expect(scheduleSummary(schedule, "2026-12-07", now)).toEqual({ working: 2, free: 16 });

@@ -99,6 +99,14 @@ export const TEAM_GROUPS: TeamGroup[] = [
         note: "Potong, catok, curly, hingga warna rambut—ditata agar terasa seperti dirimu: ringan, percaya diri, dan mudah dirawat setiap hari.",
       },
       {
+        id: "eca",
+        name: "Eca",
+        role: "Hair Stylist",
+        image: "/team/tim-beauty-8.jpg",
+        service: "hair styling",
+        note: "Membantu potong, styling, dan perawatan rambut dengan teliti, mengikuti bentuk wajah dan gaya yang kamu inginkan.",
+      },
+      {
         id: "hair-color",
         name: "Bela",
         role: "Head Admin",

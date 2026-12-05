@@ -16,11 +16,11 @@ describe("GGS teams", () => {
     expect(members.every((member) => existsSync(`public/ggs-hair-studio${member.image}`))).toBe(true);
   });
 
-  it("women's team is seven members with the owner's names and roles, each with her own portrait and the web build copy", () => {
+  it("women's team is eight members with the owner's names and roles, each with her own portrait and the web build copy", () => {
     const members = group("wanita").members;
-    expect(members.map((member) => member.name)).toEqual(["Anggi", "Syifa", "Siti", "Isma", "Viving", "Bela", "Rosa"]);
-    expect(roles("wanita")).toEqual(["Terapis", "Hairstylist", "Terapis", "Nailist", "Hair Stylist", "Head Admin", "Admin"]);
-    expect(members.map((member) => member.image)).toEqual([1, 2, 3, 4, 5, 6, 7].map((index) => `/team/tim-beauty-${index}.jpg`));
+    expect(members.map((member) => member.name)).toEqual(["Anggi", "Syifa", "Siti", "Isma", "Viving", "Eca", "Bela", "Rosa"]);
+    expect(roles("wanita")).toEqual(["Terapis", "Hairstylist", "Terapis", "Nailist", "Hair Stylist", "Hair Stylist", "Head Admin", "Admin"]);
+    expect(members.map((member) => member.image)).toEqual([1, 2, 3, 4, 5, 8, 6, 7].map((index) => `/team/tim-beauty-${index}.jpg`));
     expect(members.every((member) => existsSync(`public/ggs-hair-studio${member.image}`))).toBe(true);
   });
 

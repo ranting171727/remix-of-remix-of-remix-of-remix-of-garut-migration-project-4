@@ -1,5 +1,6 @@
 # Roadmap
 
+- [x] GGS web: tambah karyawan Eca (Hair Stylist), seragam Beauty tanpa mengubah wajah
 - [ ] GGS admin: menu Poin dan peringkat pelanggan
 - [ ] GGS kasir: nomor WA opsional; tanpa nomor tidak mendapat poin; simpan nomor pada transaksi dan struk
 - [ ] GGS remix: simpan perubahan menu dan dukungan backup nomor WA; data asli tidak bisa otomatis ikut karena remix Cloud tidak menyalin baris
