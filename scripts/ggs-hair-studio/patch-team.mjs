@@ -7,6 +7,8 @@ import fs from "node:fs";
 import path from "node:path";
 const app = process.argv[2];
 const here = new URL(".", import.meta.url);
+fs.mkdirSync(path.join(app, "src/team"), { recursive: true });
+fs.copyFileSync(new URL("./team/eca-final.jpg.asset.json", here), path.join(app, "src/team/eca-final.jpg.asset.json"));
 fs.copyFileSync(new URL("./team-data.ts", here), path.join(app, "src/ggs-team.ts"));
 fs.copyFileSync(new URL("./team-autoplay.ts", here), path.join(app, "src/ggs-team-autoplay.ts"));
 for (const f of fs.readdirSync(new URL("./team/", here))) {
@@ -18,7 +20,7 @@ const start = s.indexOf("const teamMembers = [");
 const end = s.indexOf("function OurTeamPage() {");
 if (start < 0 || end < start) throw new Error("patch-team: team section not found");
 if (!s.includes("whatsappFor")) throw new Error("patch-team: run patch-whatsapp.mjs first");
-s = s.slice(0, start) + `const teamImage = (image: string) => \`\${import.meta.env.BASE_URL}\${image.replace(/^\\//, '')}\`;
+s = s.slice(0, start) + `const teamImage = (image: string) => image.startsWith('/__l5e/') || image.startsWith('https://') ? image : \`\${import.meta.env.BASE_URL}\${image.replace(/^\\//, '')}\`;
 
 function OurTeamShowcase({ variant }: { variant: 'home' | 'page' }) {
   const isHome = variant === 'home';

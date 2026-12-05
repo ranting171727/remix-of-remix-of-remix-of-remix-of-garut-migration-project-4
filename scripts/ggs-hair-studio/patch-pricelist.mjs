@@ -37,7 +37,8 @@ const pricelistChips = ['Semua', 'Nail Art', 'Hair & Style', 'Colouring', 'Treat
 
 function PricelistWanitaPage() {
   const [chip, setChip] = useState('Semua');
-  const sections = chip === 'Semua' ? pricelistWanita : pricelistWanita.filter((section) => pricelistChip(section) === chip);
+  const liveList = useGgsLive('layanan', { pria: [], wanita: pricelistWanita }).wanita;
+  const sections = chip === 'Semua' ? liveList : liveList.filter((section) => pricelistChip(section) === chip);
   return (
     <div className="inner-page ggs-pl" data-testid="page-pricelist-wanita">
       <section className="ggs-pl-hero">

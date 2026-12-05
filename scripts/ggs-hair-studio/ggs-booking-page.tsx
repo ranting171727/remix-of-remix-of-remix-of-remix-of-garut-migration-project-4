@@ -14,17 +14,27 @@ export function GgsBookingForm({ services, loading, initialServiceId, selectedHa
     return { audience, name: '', phone: '', serviceId: initialServiceId, staffId: 'any', date: '', time: '', place: 'studio', address: '', notes: model ? `Model rambut: ${model}` : '' };
   });
   const [error, setError] = useState('');
+  const [sending, setSending] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [requestId] = useState(() => crypto.randomUUID());
   const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta' }).format(new Date());
   const group = TEAM_GROUPS.find((g) => g.id === fields.audience);
   const studioServices = services.filter((s) => s.audience === fields.audience);
   const service = studioServices.find((s) => String(s.id) === fields.serviceId);
   const staff = group?.members.find((m) => m.id === fields.staffId);
   const update = (key: keyof BookingRequest, value: string) => { setFields((old) => ({ ...old, [key]: value })); setError(''); };
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (sending || success) return;
     const result = prepareBookingRequest(fields, services, today);
     if (!result.ok) { setError(result.error); return; }
-    openGgsWhatsApp(result.text, result.number);
+    setSending(true); setError('');
+    try {
+      const response = await fetch('/api/public/ggs-booking', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: requestId, studio: fields.audience, jenis: fields.place === 'rumah' ? 'home' : 'studio', sumber: 'web', status: 'baru', nama: fields.name, wa: fields.phone, tanggal: fields.date, jam: fields.time, layanan: service?.name ?? '', staffId: fields.staffId === 'any' ? '' : fields.staffId, alamat: fields.place === 'rumah' ? fields.address : '', catatan: fields.notes }) });
+      const saved = await response.json();
+      if (!response.ok || !saved.ok) throw new Error(saved.error || 'Booking belum tersimpan. Coba lagi.');
+      setSuccess(true);
+    } catch (e) { setError(e instanceof Error ? e.message : 'Booking belum tersimpan.'); } finally { setSending(false); }
   };
   return <div className="ggs-booking" data-studio={fields.audience}>
     <div className="ggs-booking-studios" role="radiogroup" aria-label="Pilih studio">
@@ -39,7 +49,7 @@ export function GgsBookingForm({ services, loading, initialServiceId, selectedHa
         <fieldset><legend>02 / Layanan &amp; staf</legend><div className="clearer-form-grid">
           <label className="clearer-form-wide">Layanan {fields.audience === 'pria' ? 'cowok' : 'cewek'}<select aria-label={fields.audience === 'pria' ? 'Layanan cowok' : 'Layanan cewek'} required disabled={loading || !studioServices.length} value={fields.serviceId} onChange={(e) => update('serviceId', e.target.value)}><option value="">{loading ? 'Memuat layanan…' : 'Pilih layanan'}</option>{studioServices.map((s) => <option key={s.id} value={s.id}>{s.name} · {s.priceLabel ?? `Rp${s.price.toLocaleString('id-ID')}`}</option>)}</select></label>
           <label className="clearer-form-wide">Staf pilihan<select aria-label="Staf pilihan" value={fields.staffId} onChange={(e) => update('staffId', e.target.value)}><option value="any">Siapa saja yang tersedia</option>{group?.members.map((m) => <option key={m.id} value={m.id}>{m.name ?? m.role} · {m.role}</option>)}</select></label>
-        </div>{staff && <div className="ggs-booking-staff"><img src={`${import.meta.env.BASE_URL}${staff.image.replace(/^\//, '')}`} alt={staff.name ?? staff.role} /><div><strong>{staff.name}</strong><p>{staff.role}</p></div></div>}</fieldset>
+        </div>{staff && <div className="ggs-booking-staff"><img src={staff.image.startsWith('/__l5e/') ? staff.image : `${import.meta.env.BASE_URL}${staff.image.replace(/^\//, '')}`} alt={staff.name ?? staff.role} /><div><strong>{staff.name}</strong><p>{staff.role}</p></div></div>}</fieldset>
         <fieldset><legend>03 / Jadwal &amp; detail</legend><div className="clearer-form-grid">
           <label>Tanggal kunjungan<input required type="date" min={today} value={fields.date} onChange={(e) => update('date', e.target.value)} /></label>
           <label>Jam kunjungan (WIB)<input required type="time" value={fields.time} onChange={(e) => update('time', e.target.value)} /></label>
@@ -56,9 +66,9 @@ export function GgsBookingForm({ services, loading, initialServiceId, selectedHa
         <div><dt>Staf pilihan</dt><dd>{staff?.name ?? 'Siapa saja yang tersedia'}</dd></div>
         <div><dt>Tempat</dt><dd>{fields.place === 'rumah' ? 'Home Service (ke rumah)' : 'Datang ke studio'}</dd></div>
         <div><dt>Jadwal (WIB)</dt><dd>{fields.date || 'Tanggal belum dipilih'} · {fields.time || 'Jam belum dipilih'}</dd></div>
-      </dl><p>Jadwal dan staf belum dipesan. Kirim pesan di WhatsApp, lalu tunggu konfirmasi dari {group?.studio}.</p>
+      </dl><p>Booking perlu dikonfirmasi oleh {group?.studio}.</p>
         {error && <p role="alert" className="clearer-error">{error}</p>}
-        <button type="submit" className="clearer-primary-button" disabled={loading || !studioServices.length}><MessageCircle size={18} /> Lanjut ke WhatsApp {fields.audience === 'pria' ? 'Barber' : 'Beauty'} <ArrowRight size={16} /></button>
+        {success ? <><p role="status">Booking sudah masuk ke admin. Tunggu konfirmasi dari studio.</p><button type="button" className="clearer-primary-button" onClick={() => { const r = prepareBookingRequest(fields, services, today); if (r.ok) openGgsWhatsApp(r.text, r.number); }}><MessageCircle size={18} />Lanjut WhatsApp</button></> : <button type="submit" className="clearer-primary-button" disabled={sending || loading || !studioServices.length}><ArrowRight size={18} />{sending ? 'Mengirim…' : 'Kirim booking'}</button>}
       </aside>
     </form>
   </div>;

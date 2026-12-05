@@ -7,6 +7,7 @@ import { STUDIO, emptyOrderFields, prepareOrder, type GgsOrder, type GgsOrderFie
 import { openGgsWhatsApp } from './ggs-whatsapp';
 import pricelistPria from './pricelist-pria.json';
 import pricelistWanita from './pricelist-wanita.json';
+import { useGgsLive } from './ggs-cms-live';
 
 const EVENT = 'ggs-order';
 const SAVED = 'ggs-order-contact';
@@ -24,9 +25,13 @@ const kindTitle = (o: GgsOrder) =>
   o.kind === 'produk' ? 'Pesan produk' : o.kind === 'promo' ? 'Booking promo' : o.homeService ? 'Booking Home Service' : 'Booking layanan';
 
 export function GgsOrderSheet() {
+  const liveLayanan = useGgsLive('layanan', { pria: pricelistPria, wanita: pricelistWanita });
   const [order, setOrder] = useState<GgsOrder | null>(null);
   const [fields, setFields] = useState<GgsOrderFields | null>(null);
   const [error, setError] = useState('');
+  const [sending, setSending] = useState(false);
+  const [requestId, setRequestId] = useState('');
+  const [success, setSuccess] = useState('');
   const firstInput = useRef<HTMLInputElement>(null);
   const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta' }).format(new Date());
 
@@ -38,6 +43,8 @@ export function GgsOrderSheet() {
       setOrder(next);
       setFields({ ...emptyOrderFields(next), name: saved.name ?? '', phone: saved.phone ?? '' });
       setError('');
+      setSuccess('');
+      setRequestId(crypto.randomUUID());
     };
     window.addEventListener(EVENT, onOrder);
     return () => window.removeEventListener(EVENT, onOrder);
@@ -59,17 +66,31 @@ export function GgsOrderSheet() {
   const product = order.kind === 'produk';
   const editableItem = !order.item;
   const group = TEAM_GROUPS.find((g) => g.id === studio);
-  const list = editableItem ? suggestions(studio) : [];
+  const list = editableItem ? (liveLayanan[studio] as Section[]).flatMap((section) => section.items.map(([name, price]) => ({ name, price, category: section.title }))) : [];
   const typed = list.find((x) => x.name.toLowerCase() === fields.item.trim().toLowerCase());
   const effective: GgsOrder = editableItem && typed ? { ...order, category: typed.category, price: `Rp${typed.price}` } : order;
   const update = <K extends keyof GgsOrderFields>(key: K, value: GgsOrderFields[K]) => { setFields((old) => (old ? { ...old, [key]: value } : old)); setError(''); };
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (sending) return;
     const result = prepareOrder(effective, fields, today);
     if (!result.ok) { setError(result.error); return; }
+    if (!product) {
+      setSending(true); setError('');
+      try {
+        const response = await fetch('/api/public/ggs-booking', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+          id: requestId, studio, jenis: fields.place === 'rumah' ? 'home' : 'studio', sumber: 'web', status: 'baru',
+          nama: fields.name, wa: fields.phone, tanggal: fields.date, jam: fields.time, layanan: effective.item || fields.item,
+          staffId: fields.staffId === 'any' ? '' : fields.staffId, alamat: fields.place === 'rumah' ? fields.address : '', catatan: fields.notes,
+        }) });
+        const saved = await response.json();
+        if (!response.ok || !saved.ok) throw new Error(saved.error || 'Booking belum tersimpan. Coba lagi.');
+        setSuccess('Booking sudah masuk ke admin. Tunggu konfirmasi dari studio.');
+      } catch (e) { setError(e instanceof Error ? e.message : 'Booking belum tersimpan.'); return; }
+      finally { setSending(false); }
+    }
     try { localStorage.setItem(SAVED, JSON.stringify({ name: fields.name.trim(), phone: fields.phone.trim() })); } catch { /* ignore */ }
-    openGgsWhatsApp(result.text, result.number);
-    setOrder(null);
+    if (product) { openGgsWhatsApp(result.text, result.number); setOrder(null); }
   };
 
   return (
@@ -130,8 +151,8 @@ export function GgsOrderSheet() {
           )}
           <label className="ggs-order__wide"><span>Catatan <span className="ggs-order__opt">(opsional)</span></span><textarea rows={2} maxLength={500} placeholder={product ? 'Varian, warna, atau pertanyaan' : 'Model, panjang rambut, warna kuku, atau kebutuhan khusus'} value={fields.notes} onChange={(e) => update('notes', e.target.value)} data-testid="input-order-notes" /></label>
           {error && <p role="alert" className="ggs-order__error">{error}</p>}
-          <button type="submit" className="clearer-primary-button ggs-order__send" data-testid="button-order-send"><MessageCircle size={18} aria-hidden="true" /> Kirim ke WhatsApp {studio === 'pria' ? 'Barber' : 'Beauty'} <ArrowRight size={16} aria-hidden="true" /></button>
-          <p className="ggs-order__note">Pesanan belum tersimpan sebagai reservasi. {s.name} akan membalas di WhatsApp untuk konfirmasi.</p>
+          {success ? <><p role="status" className="ggs-order__note">{success}</p><button type="button" className="clearer-primary-button ggs-order__send" onClick={() => { const r = prepareOrder(effective, fields, today); if (r.ok) openGgsWhatsApp(r.text, r.number); }}><MessageCircle size={18} />Lanjut WhatsApp</button></> : <button type="submit" disabled={sending} className="clearer-primary-button ggs-order__send" data-testid="button-order-send"><ArrowRight size={18} aria-hidden="true" />{sending ? 'Mengirim…' : product ? 'Kirim ke WhatsApp' : 'Kirim booking'}</button>}
+          <p className="ggs-order__note">{product ? 'Pesanan produk dikonfirmasi melalui WhatsApp.' : 'Booking perlu dikonfirmasi oleh studio.'}</p>
         </form>
       </div>
     </div>

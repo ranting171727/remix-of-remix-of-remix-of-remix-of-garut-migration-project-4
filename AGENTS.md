@@ -60,3 +60,7 @@ use the editor.
 - GGS public attendance uses the schedule-specific team subset and filtered summary, not the portrait team list; why: customer attendance totals match the visible schedule while CMS staff and public team photos remain intact.
 - Remix recovery seeds only bundled GGS schedule and discount defaults with insert-if-missing; actual cashier sales and CMS edits travel through the private GGS backup, because remix copies schema but not data.
 - GGS customer loyalty uses the optional normalized WhatsApp column on sales and a shared browser-safe ranking helper; why: receipts, rankings, edits and backups must agree without a separate mutable points balance.
+- GGS bookings use one private `ggs_cms` row per booking, authenticated GGS server functions for admin operations, and a same-origin, validated public intake with atomic rate limiting; why: web and admin bookings share durable records without exposing customer details or overwriting other bookings.
+- GGS Booking and Home Service share a tested booking schema and editor, separated by visit kind and studio, with insert-if-missing backup recovery; why: both queues stay consistent and survive private backup restores.
+
+- GGS public pricelists and order suggestions use the same live CMS service lists as admin and cashier; team photos come from one shared team data module with CDN paths preserved; why: changed prices and portraits must match everywhere.

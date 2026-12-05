@@ -2,6 +2,7 @@
 import { z } from "zod";
 import { ggsDiscountListSchema, ggsScheduleSchema } from "./ggs-cms";
 import { ggsWaSchema } from "./ggs-wa";
+import { ggsBookingSchema } from "./ggs-booking";
 
 export const GGS_BACKUP_FORMAT = "ggs-backup-v1";
 
@@ -29,6 +30,7 @@ export const ggsBackupSchema = z.object({
   dibuat: z.string(),
   pengaturan: z.object({ jadwal: ggsScheduleSchema.optional(), diskon: ggsDiscountListSchema.optional() }),
   transaksi: z.array(ggsBackupSaleSchema).max(200_000),
+  booking: z.array(ggsBookingSchema).max(100_000).default([]),
 });
 export type GgsBackup = z.infer<typeof ggsBackupSchema>;
 

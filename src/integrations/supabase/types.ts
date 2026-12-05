@@ -1958,6 +1958,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      ggs_receive_booking: {
+        Args: { ip_hash: string; payload: Json }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

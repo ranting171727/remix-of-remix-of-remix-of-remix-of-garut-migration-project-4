@@ -24,7 +24,9 @@ const pricelistPriaChips = ['Semua', ...pricelistPria.map((section) => section.g
 
 function PricelistPriaPage() {
   const [chip, setChip] = useState('Semua');
-  const sections = chip === 'Semua' ? pricelistPria : pricelistPria.filter((section) => section.group === chip);
+  const liveList = useGgsLive('layanan', { pria: pricelistPria, wanita: [] }).pria;
+  const pricelistPriaChips = ['Semua', ...new Set(liveList.map((section) => section.group))];
+  const sections = chip === 'Semua' ? liveList : liveList.filter((section) => section.group === chip);
   return (
     <div className="inner-page ggs-pl ggs-pl-pria" data-testid="page-pricelist-pria">
       <section className="ggs-pl-hero">

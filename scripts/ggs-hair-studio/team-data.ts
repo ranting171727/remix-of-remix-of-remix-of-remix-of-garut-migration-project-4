@@ -1,5 +1,6 @@
 // The owner's two GGS teams (men's barber studio and women's beauty studio), used by patch-team.mjs.
 // Barber and beauty team names are provisional until the owner supplies the final names.
+import ecaUniform from "./team/eca-final.jpg.asset.json";
 export type TeamMember = { id: string; name?: string; role: string; image: string; note: string; service: string };
 export type TeamGroup = { id: "pria" | "wanita"; label: string; studio: string; intro: string; members: TeamMember[] };
 
@@ -102,7 +103,7 @@ export const TEAM_GROUPS: TeamGroup[] = [
         id: "eca",
         name: "Eca",
         role: "Hair Stylist",
-        image: "/team/tim-beauty-8.jpg",
+        image: ecaUniform.url,
         service: "hair styling",
         note: "Membantu potong, styling, dan perawatan rambut dengan teliti, mengikuti bentuk wajah dan gaya yang kamu inginkan.",
       },

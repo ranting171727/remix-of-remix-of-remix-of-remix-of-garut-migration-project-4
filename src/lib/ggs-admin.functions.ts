@@ -9,6 +9,8 @@ import bawaanDiskon from "../../scripts/ggs-hair-studio/diskon.json";
 import bawaanJadwal from "../../scripts/ggs-hair-studio/jadwal.json";
 import { scheduleDaysFromToday } from "../../scripts/ggs-hair-studio/jadwal";
 import { ggsSaleEditSchema, tanggalTransaksiJakarta } from "./ggs-transaksi";
+import { ggsBookingSchema, type GgsBooking } from "./ggs-booking";
+import { TEAM_GROUPS } from "../../scripts/ggs-hair-studio/team-data";
 
 async function sesiAdminGgs() {
   const { kunciSesiAdminGgs } = await import("./ggs-admin.server");
@@ -48,10 +50,49 @@ export const keluarAdminGgs = createServerFn({ method: "POST" }).handler(async (
   return { ok: true };
 });
 
+// Each booking is a private CMS row, never part of the public CMS key allowlist.
+export const muatBookingGgs = createServerFn({ method: "GET" }).handler(async (): Promise<GgsBooking[]> => {
+  await wajibAdmin();
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const rows: GgsBooking[] = [];
+  for (let offset = 0; ; offset += 1000) {
+    const { data, error } = await supabaseAdmin.from("ggs_cms").select("key, data").like("key", "booking:%").order("key").range(offset, offset + 999);
+    if (error) throw new Error("Booking belum bisa dimuat. Coba lagi.");
+    for (const row of data ?? []) {
+      const parsed = ggsBookingSchema.safeParse(row.data);
+      if (parsed.success) rows.push(parsed.data);
+    }
+    if (!data || data.length < 1000) break;
+  }
+  return rows;
+});
+
+export const simpanBookingGgs = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => ggsBookingSchema.parse(input))
+  .handler(async ({ data }) => {
+    await wajibAdmin();
+    if (data.staffId && !TEAM_GROUPS.find((g) => g.id === data.studio)?.members.some((m) => m.id === data.staffId))
+      throw new Error("Karyawan tidak sesuai studio.");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("ggs_cms").upsert({ key: `booking:${data.id}`, data, updated_at: new Date().toISOString() });
+    if (error) throw new Error("Booking gagal disimpan. Coba lagi.");
+    return { ok: true };
+  });
+
+export const hapusBookingGgs = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
+  .handler(async ({ data }) => {
+    await wajibAdmin();
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("ggs_cms").delete().eq("key", `booking:${data.id}`);
+    if (error) throw new Error("Booking gagal dihapus. Coba lagi.");
+    return { ok: true };
+  });
+
 export const muatCmsGgs = createServerFn({ method: "GET" }).handler(async () => {
   await wajibAdmin();
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data, error } = await supabaseAdmin.from("ggs_cms").select("key, data, updated_at");
+  const { data, error } = await supabaseAdmin.from("ggs_cms").select("key, data, updated_at").in("key", ["jadwal", "diskon", "layanan"]);
   if (error) throw new Error("Data CMS GGS belum bisa dimuat.");
   return (data ?? []).map((r) => ({ key: r.key, data: JSON.stringify(r.data), updatedAt: r.updated_at }));
 });
@@ -269,7 +310,8 @@ export const unduhBackupGgs = createServerFn({ method: "GET" }).handler(async ()
   }
   const pengaturan: Record<string, unknown> = {};
   for (const r of cms ?? []) if (r.key === "jadwal" || r.key === "diskon") pengaturan[r.key] = r.data;
-  return JSON.stringify({ format: GGS_BACKUP_FORMAT, dibuat: new Date().toISOString(), pengaturan, transaksi });
+  const booking = await muatBookingGgs();
+  return JSON.stringify({ format: GGS_BACKUP_FORMAT, dibuat: new Date().toISOString(), pengaturan, transaksi, booking });
 });
 
 export const pulihkanBackupGgs = createServerFn({ method: "POST" })
@@ -281,6 +323,11 @@ export const pulihkanBackupGgs = createServerFn({ method: "POST" })
     if (!r.ok) throw new Error(r.pesan);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const now = new Date().toISOString();
+    const bookings = r.backup.booking.map((b) => ({ key: `booking:${b.id}`, data: b, updated_at: now }));
+    for (let i = 0; i < bookings.length; i += 500) {
+      const { error } = await supabaseAdmin.from("ggs_cms").upsert(bookings.slice(i, i + 500), { onConflict: "key", ignoreDuplicates: true });
+      if (error) throw new Error("Booking gagal dipulihkan. Coba lagi.");
+    }
     const { jadwal, diskon } = r.backup.pengaturan;
     const rows = [...(jadwal ? [{ key: "jadwal", data: jadwal, updated_at: now }] : []), ...(diskon ? [{ key: "diskon", data: diskon, updated_at: now }] : [])];
     if (rows.length) {

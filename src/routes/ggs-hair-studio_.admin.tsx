@@ -1,11 +1,12 @@
 import { KonfirmasiHapus } from "@/components/ggs-konfirmasi-hapus";
+import { BookingGgs } from "@/components/ggs-admin-booking";
 import { BackupGgs } from "@/components/ggs-admin-backup";
 import { PoinGgs } from "@/components/ggs-admin-poin";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, type CSSProperties, type FormEvent } from "react";
-import { Calculator, DatabaseBackup, UserCheck, HandCoins, LayoutDashboard, Menu, ReceiptText, TicketPercent, Trophy, X, LogOut, Plus, Trash2, Save, ExternalLink, Search, ChevronDown, Scissors, Pencil } from "lucide-react";
+import { CalendarDays, House, Calculator, DatabaseBackup, UserCheck, HandCoins, LayoutDashboard, Menu, ReceiptText, TicketPercent, Trophy, X, LogOut, Plus, Trash2, Save, ExternalLink, Search, ChevronDown, Scissors, Pencil } from "lucide-react";
 import { layananTersimpan } from "@/lib/ggs-layanan";
 import type { GgsLayanan } from "@/lib/ggs-cms";
 import { Button } from "@/components/ui/button";
@@ -37,7 +38,7 @@ const HARI = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 
 export const Route = createFileRoute("/ggs-hair-studio_/admin")({
   loader: () => statusAdminGgs(),
-  head: () => ({ meta: [{ title: "Admin GGS Hair Studio" }, { name: "description", content: "Kasir, transaksi, jadwal karyawan dan pengelolaan GGS Hair Studio." }, { property: "og:title", content: "Admin GGS Hair Studio" }, { property: "og:description", content: "Pengelolaan kasir dan layanan GGS Hair Studio." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex, nofollow" }, { name: "theme-color", content: "#2b2118" }] }),
+  head: () => ({ meta: [{ title: "Admin GGS Hair Studio" }, { name: "description", content: "Booking, Home Service, kasir, layanan dan jadwal karyawan GGS Hair Studio." }, { property: "og:title", content: "Admin GGS Hair Studio" }, { property: "og:description", content: "Pengelolaan booking, Home Service dan layanan GGS Hair Studio." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex, nofollow" }, { name: "theme-color", content: "#2b2118" }] }),
   component: AdminGgs,
 });
 
@@ -88,6 +89,8 @@ const STUDIO: { id: Studio; label: string; nama: string; aksen: string; aksenTua
 ];
 
 const MENU = [
+  { id: "booking", grup: "HARIAN", label: "Booking", info: "", Icon: CalendarDays },
+  { id: "home-service", grup: "HARIAN", label: "Home Service", info: "", Icon: House },
   { id: "kasir", grup: "HARIAN", label: "Kasir", info: "Catat pembayaran pelanggan. Transaksi tersimpan dan sama di semua perangkat admin.", Icon: Calculator },
   { id: "karyawan", grup: "HARIAN", label: "Karyawan", info: "Hari ini: tandai karyawan penuh atau buka lagi. Jadwal tetap: hari masuk, jam kerja, dan libur. Pelanggan melihat keduanya di jadwal web GGS.", Icon: UserCheck },
   { id: "transaksi", grup: "LAPORAN", label: "Transaksi", info: "Lihat semua transaksi, edit data lama dan keterangan, hapus, atau unduh datanya.", Icon: ReceiptText },
@@ -191,7 +194,7 @@ function EditorGgs() {
               </button>
             ))}
           </div>
-          {tab === "kasir" ? <KasirGgs studio={studio} diskon={diskon} layananCms={layananCms} /> : tab === "bagi" ? <BagiHasilGgs studio={studio} /> : q.isLoading ? <p>Memuat…</p> : q.isError ? <p role="alert">Data belum bisa dimuat. Muat ulang halaman.</p> : tab === "karyawan" ? (<>
+          {tab === "booking" || tab === "home-service" ? <BookingGgs key={tab + studio} studio={studio} jenis={tab === "home-service" ? "home" : "studio"} layananCms={layananCms} /> : tab === "kasir" ? <KasirGgs studio={studio} diskon={diskon} layananCms={layananCms} /> : tab === "bagi" ? <BagiHasilGgs studio={studio} /> : q.isLoading ? <p>Memuat…</p> : q.isError ? <p role="alert">Data belum bisa dimuat. Muat ulang halaman.</p> : tab === "karyawan" ? (<>
             {row("jadwal")?.updatedAt && <p className="mb-3 text-xs text-muted-foreground" role="status">Jadwal tersimpan · {new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", dateStyle: "medium", timeStyle: "short" }).format(new Date(row("jadwal")?.updatedAt ?? ""))}</p>}
             <div className="mb-4 grid w-full max-w-lg grid-cols-2 overflow-hidden rounded-lg border border-[#d8c9b8] bg-white text-sm font-semibold" role="tablist" aria-label="Bagian karyawan">
               {([["status", "Hari ini · penuh / kosong"], ["jadwal", "Jadwal tetap"]] as const).map(([id, l]) => (
@@ -263,7 +266,7 @@ function EditorJadwal({ awal, studio }: { awal: Jadwal; studio: Studio }) {
               return (
                 <details key={m.id} className="rounded-lg border border-border bg-card p-4 text-card-foreground" data-testid={`admin-staf-${m.id}`}>
                   <summary className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
-                    <img src={`/ggs-hair-studio${m.image}`} alt="" className="size-12 shrink-0 rounded-lg object-cover" loading="lazy" />
+                    <img src={m.image.startsWith('/__l5e/') ? m.image : `/ggs-hair-studio${m.image}`} alt="" className="size-12 shrink-0 rounded-lg object-cover" loading="lazy" />
                     <span className="min-w-0"><span className="block truncate font-semibold">{m.name ?? m.role}</span><span className="block text-xs text-muted-foreground">{m.role}{/\badmin\b/i.test(m.role) ? " · Internal" : ""}</span><span className="mt-1 block text-xs">{st.weekdays.length ? `${st.weekdays.length} hari · ${st.from}–${st.to}` : "Belum ada hari masuk"}</span></span>
                     <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
                   </summary>

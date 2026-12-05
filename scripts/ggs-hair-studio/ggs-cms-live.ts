@@ -9,8 +9,9 @@ const isSchedule = (v: unknown) =>
   typeof (v as { stepMinutes?: unknown }).stepMinutes === 'number';
 
 /** The saved value for `key` when it has the right shape, otherwise the bundled one. */
-export function pickGgsLive<T>(live: Live, key: 'jadwal' | 'diskon', bundled: T): T {
+export function pickGgsLive<T>(live: Live, key: 'jadwal' | 'diskon' | 'layanan', bundled: T): T {
   const value = live[key];
+  if (key === 'layanan') return typeof value === 'object' && value !== null && Array.isArray((value as { pria?: unknown }).pria) && Array.isArray((value as { wanita?: unknown }).wanita) ? value as T : bundled;
   if (key === 'diskon') return Array.isArray(value) ? (value as T) : bundled;
   return isSchedule(value) ? (value as T) : bundled;
 }
@@ -40,6 +41,6 @@ const subscribe = (listener: () => void) => {
 };
 const snapshot = () => live;
 
-export function useGgsLive<T>(key: 'jadwal' | 'diskon', bundled: T): T {
+export function useGgsLive<T>(key: 'jadwal' | 'diskon' | 'layanan', bundled: T): T {
   return pickGgsLive(useSyncExternalStore(subscribe, snapshot, snapshot), key, bundled);
 }

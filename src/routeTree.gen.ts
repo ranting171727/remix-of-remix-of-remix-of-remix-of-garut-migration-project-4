@@ -69,6 +69,7 @@ import { Route as YearBookUcapanSpesialRouteImport } from './routes/year-book.uc
 import { Route as ApiGgsSplatRouteImport } from './routes/api/ggs/$'
 import { Route as ApiGgsCmsRouteImport } from './routes/api/ggs/cms'
 import { Route as ApiPublicGarutBeansUnlockRouteImport } from './routes/api/public/garut-beans-unlock'
+import { Route as ApiPublicGgsBookingRouteImport } from './routes/api/public/ggs-booking'
 import { Route as WeddingInvitationTemaBiruTamanRouteImport } from './routes/wedding-invitation.tema.biru-taman'
 import { Route as WeddingInvitationTemaBiruTamanTanpaFotoRouteImport } from './routes/wedding-invitation.tema.biru-taman-tanpa-foto'
 import { Route as WeddingInvitationTemaHitamMewahRouteImport } from './routes/wedding-invitation.tema.hitam-mewah'
@@ -386,6 +387,11 @@ const ApiPublicGarutBeansUnlockRoute =
     path: '/api/public/garut-beans-unlock',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicGgsBookingRoute = ApiPublicGgsBookingRouteImport.update({
+  id: '/api/public/ggs-booking',
+  path: '/api/public/ggs-booking',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WeddingInvitationTemaBiruTamanRoute =
   WeddingInvitationTemaBiruTamanRouteImport.update({
     id: '/tema/biru-taman',
@@ -532,6 +538,7 @@ export interface FileRoutesByFullPath {
   '/api/ggs/$': typeof ApiGgsSplatRoute
   '/api/ggs/cms': typeof ApiGgsCmsRoute
   '/api/public/garut-beans-unlock': typeof ApiPublicGarutBeansUnlockRoute
+  '/api/public/ggs-booking': typeof ApiPublicGgsBookingRoute
   '/wedding-invitation/tema/biru-taman': typeof WeddingInvitationTemaBiruTamanRoute
   '/wedding-invitation/tema/biru-taman-tanpa-foto': typeof WeddingInvitationTemaBiruTamanTanpaFotoRoute
   '/wedding-invitation/tema/hitam-mewah': typeof WeddingInvitationTemaHitamMewahRoute
@@ -608,6 +615,7 @@ export interface FileRoutesByTo {
   '/api/ggs/$': typeof ApiGgsSplatRoute
   '/api/ggs/cms': typeof ApiGgsCmsRoute
   '/api/public/garut-beans-unlock': typeof ApiPublicGarutBeansUnlockRoute
+  '/api/public/ggs-booking': typeof ApiPublicGgsBookingRoute
   '/wedding-invitation/tema/biru-taman': typeof WeddingInvitationTemaBiruTamanRoute
   '/wedding-invitation/tema/biru-taman-tanpa-foto': typeof WeddingInvitationTemaBiruTamanTanpaFotoRoute
   '/wedding-invitation/tema/hitam-mewah': typeof WeddingInvitationTemaHitamMewahRoute
@@ -685,6 +693,7 @@ export interface FileRoutesById {
   '/api/ggs/$': typeof ApiGgsSplatRoute
   '/api/ggs/cms': typeof ApiGgsCmsRoute
   '/api/public/garut-beans-unlock': typeof ApiPublicGarutBeansUnlockRoute
+  '/api/public/ggs-booking': typeof ApiPublicGgsBookingRoute
   '/wedding-invitation/tema/biru-taman': typeof WeddingInvitationTemaBiruTamanRoute
   '/wedding-invitation/tema/biru-taman-tanpa-foto': typeof WeddingInvitationTemaBiruTamanTanpaFotoRoute
   '/wedding-invitation/tema/hitam-mewah': typeof WeddingInvitationTemaHitamMewahRoute
@@ -763,6 +772,7 @@ export interface FileRouteTypes {
     | '/api/ggs/$'
     | '/api/ggs/cms'
     | '/api/public/garut-beans-unlock'
+    | '/api/public/ggs-booking'
     | '/wedding-invitation/tema/biru-taman'
     | '/wedding-invitation/tema/biru-taman-tanpa-foto'
     | '/wedding-invitation/tema/hitam-mewah'
@@ -839,6 +849,7 @@ export interface FileRouteTypes {
     | '/api/ggs/$'
     | '/api/ggs/cms'
     | '/api/public/garut-beans-unlock'
+    | '/api/public/ggs-booking'
     | '/wedding-invitation/tema/biru-taman'
     | '/wedding-invitation/tema/biru-taman-tanpa-foto'
     | '/wedding-invitation/tema/hitam-mewah'
@@ -915,6 +926,7 @@ export interface FileRouteTypes {
     | '/api/ggs/$'
     | '/api/ggs/cms'
     | '/api/public/garut-beans-unlock'
+    | '/api/public/ggs-booking'
     | '/wedding-invitation/tema/biru-taman'
     | '/wedding-invitation/tema/biru-taman-tanpa-foto'
     | '/wedding-invitation/tema/hitam-mewah'
@@ -989,6 +1001,7 @@ export interface RootRouteChildren {
   ApiGgsSplatRoute: typeof ApiGgsSplatRoute
   ApiGgsCmsRoute: typeof ApiGgsCmsRoute
   ApiPublicGarutBeansUnlockRoute: typeof ApiPublicGarutBeansUnlockRoute
+  ApiPublicGgsBookingRoute: typeof ApiPublicGgsBookingRoute
   ApiPublicEventPosterSplatRoute: typeof ApiPublicEventPosterSplatRoute
 }
 
@@ -1414,6 +1427,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicGarutBeansUnlockRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/ggs-booking': {
+      id: '/api/public/ggs-booking'
+      path: '/api/public/ggs-booking'
+      fullPath: '/api/public/ggs-booking'
+      preLoaderRoute: typeof ApiPublicGgsBookingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/wedding-invitation/tema/biru-taman': {
       id: '/wedding-invitation/tema/biru-taman'
       path: '/tema/biru-taman'
@@ -1651,6 +1671,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiGgsSplatRoute: ApiGgsSplatRoute,
   ApiGgsCmsRoute: ApiGgsCmsRoute,
   ApiPublicGarutBeansUnlockRoute: ApiPublicGarutBeansUnlockRoute,
+  ApiPublicGgsBookingRoute: ApiPublicGgsBookingRoute,
   ApiPublicEventPosterSplatRoute: ApiPublicEventPosterSplatRoute,
 }
 export const routeTree = rootRouteImport

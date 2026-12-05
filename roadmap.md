@@ -1,12 +1,17 @@
 # Roadmap
 
-- [ ] Foto Eca: ganti hanya baju, pertahankan rambut dan wajah asli (menunggu unggahan ulang foto asli)
+- [x] GGS admin: menu Booking untuk catat booking masuk dan booking yang dibuat admin
+- [x] GGS admin: menu khusus Home Service
+- [x] GGS web: formulir pelanggan langsung masuk ke admin, selain pencatatan WhatsApp oleh admin
+- [x] GGS: sinkronkan foto karyawan dan layanan web dengan admin CMS
+
+- [x] Foto Eca: ganti hanya baju, pertahankan rambut dan wajah asli
 - [x] Periksa kompatibilitas printer VSC Portable Thermal Printer MP-58C: kertas 58 mm; jalur RawBT/Cetak biasa tersedia, koneksi BLE langsung unit pengguna belum terverifikasi
 
 - [x] GGS web: tambah karyawan Eca (Hair Stylist), seragam Beauty tanpa mengubah wajah
-- [ ] GGS admin: menu Poin dan peringkat pelanggan
-- [ ] GGS kasir: nomor WA opsional; tanpa nomor tidak mendapat poin; simpan nomor pada transaksi dan struk
-- [ ] GGS remix: simpan perubahan menu dan dukungan backup nomor WA; data asli tidak bisa otomatis ikut karena remix Cloud tidak menyalin baris
+- [x] GGS admin: menu Poin dan peringkat pelanggan
+- [x] GGS kasir: nomor WA opsional; tanpa nomor tidak mendapat poin; simpan nomor pada transaksi dan struk
+- [x] GGS remix: simpan perubahan menu dan dukungan backup nomor WA; data asli tidak bisa otomatis ikut karena remix Cloud tidak menyalin baris
 
 - [x] GGS admin: Backup data (unduh & pulihkan)
 - [x] GGS admin: transaksi bisa diunduh Excel dan PDF

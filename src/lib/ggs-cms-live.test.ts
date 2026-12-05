@@ -8,6 +8,10 @@ describe("GGS admin CMS data on the site", () => {
     expect(pickGgsLive({ jadwal: saved }, "jadwal", bundled)).toBe(saved);
     expect(pickGgsLive({ diskon: [{ id: "x" }] }, "diskon", [])).toEqual([{ id: "x" }]);
   });
+  it("uses the same saved services for the public price lists and booking suggestions", () => {
+    const saved = { pria: [{ title: "Haircut", items: [["Potong", "35.000"]] }], wanita: [] };
+    expect(pickGgsLive({ layanan: saved }, "layanan", { pria: [], wanita: [] })).toBe(saved);
+  });
   it("keeps the bundled data when nothing valid is saved", () => {
     expect(pickGgsLive({}, "jadwal", bundled)).toBe(bundled);
     expect(pickGgsLive({ jadwal: "rusak" }, "jadwal", bundled)).toBe(bundled);
