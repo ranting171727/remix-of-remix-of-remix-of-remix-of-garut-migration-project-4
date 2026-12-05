@@ -515,13 +515,13 @@ CREATE POLICY "Admins manage promo_banners" ON public.promo_banners AS PERMISSIV
 CREATE POLICY "Public can read promo_banners" ON public.promo_banners AS PERMISSIVE FOR select TO anon, authenticated USING (true);
 CREATE POLICY "Admins manage site_settings" ON public.site_settings AS PERMISSIVE FOR all TO authenticated USING (has_role(auth.uid(), 'admin'::app_role)) WITH CHECK (has_role(auth.uid(), 'admin'::app_role));
 CREATE POLICY "Admins manage talents" ON public.talents AS PERMISSIVE FOR all TO authenticated USING (has_role(auth.uid(), 'admin'::app_role)) WITH CHECK (has_role(auth.uid(), 'admin'::app_role));
-CREATE POLICY "Public can read talents" ON public.talents AS PERMISSIVE FOR select TO anon, authenticated USING (true);
+CREATE POLICY "Public can read talents" ON public.talents AS PERMISSIVE FOR select TO anon, authenticated USING (active IS TRUE);
 CREATE POLICY "Admins manage transportasi" ON public.transportasi AS PERMISSIVE FOR all TO authenticated USING (has_role(auth.uid(), 'admin'::app_role)) WITH CHECK (has_role(auth.uid(), 'admin'::app_role));
 CREATE POLICY "Public can read transportasi" ON public.transportasi AS PERMISSIVE FOR select TO anon, authenticated USING (true);
 CREATE POLICY "Admins manage roles" ON public.user_roles AS PERMISSIVE FOR all TO authenticated USING (has_role(auth.uid(), 'admin'::app_role)) WITH CHECK (has_role(auth.uid(), 'admin'::app_role));
 CREATE POLICY "Users read own roles" ON public.user_roles AS PERMISSIVE FOR select TO authenticated USING (((auth.uid() = user_id) OR has_role(auth.uid(), 'admin'::app_role)));
 CREATE POLICY "Admins manage vouchers" ON public.vouchers AS PERMISSIVE FOR all TO authenticated USING (has_role(auth.uid(), 'admin'::app_role)) WITH CHECK (has_role(auth.uid(), 'admin'::app_role));
-CREATE POLICY "Public can read vouchers" ON public.vouchers AS PERMISSIVE FOR select TO anon, authenticated USING (true);
+CREATE POLICY "Public can read vouchers" ON public.vouchers AS PERMISSIVE FOR select TO anon, authenticated USING (active IS TRUE);
 CREATE POLICY "Admins manage wisata" ON public.wisata AS PERMISSIVE FOR all TO authenticated USING (has_role(auth.uid(), 'admin'::app_role)) WITH CHECK (has_role(auth.uid(), 'admin'::app_role));
 CREATE POLICY "Public can read wisata" ON public.wisata AS PERMISSIVE FOR select TO anon, authenticated USING (true);
 CREATE POLICY "Admins manage yearbook submissions" ON public.yearbook_photo_submissions AS PERMISSIVE FOR all TO authenticated USING (has_role(auth.uid(), 'admin'::app_role)) WITH CHECK (has_role(auth.uid(), 'admin'::app_role));
