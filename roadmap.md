@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Foto Eca: ganti hanya baju, pertahankan rambut dan wajah asli (menunggu unggahan ulang foto asli)
+- [x] Periksa kompatibilitas printer VSC Portable Thermal Printer MP-58C: kertas 58 mm; jalur RawBT/Cetak biasa tersedia, koneksi BLE langsung unit pengguna belum terverifikasi
+
 - [x] GGS web: tambah karyawan Eca (Hair Stylist), seragam Beauty tanpa mengubah wajah
 - [ ] GGS admin: menu Poin dan peringkat pelanggan
 - [ ] GGS kasir: nomor WA opsional; tanpa nomor tidak mendapat poin; simpan nomor pada transaksi dan struk
