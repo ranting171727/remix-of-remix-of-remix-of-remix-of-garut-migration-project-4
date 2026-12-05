@@ -33,20 +33,24 @@ const jam = (iso: string) => new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/
 const angka = (v: string) => Math.max(0, Math.round(Number(v) || 0));
 const kartu = "rounded-2xl border border-black/5 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,.04),0_8px_24px_-12px_rgba(0,0,0,.12)] sm:p-5";
 
-export function KasirGgs({ studio, diskon, layananCms }: { studio: Studio; diskon: GgsDiscount[]; layananCms?: unknown }) {
+export type AwalKasir = { nama: string; wa: string; staffId: string; layanan: string };
+export function KasirGgs({ studio, diskon, layananCms, awal }: { studio: Studio; diskon: GgsDiscount[]; layananCms?: unknown; awal?: AwalKasir }) {
   const qc = useQueryClient();
   const catat = useServerFn(catatPenjualanGgs);
   const daftar = useServerFn(daftarPenjualanGgs);
   const batalkan = useServerFn(batalkanPenjualanGgs);
-  const [keranjang, setKeranjang] = useState<Record<Studio, Baris[]>>({ pria: [], wanita: [] });
+  const [keranjang, setKeranjang] = useState<Record<Studio, Baris[]>>(() => {
+    const cocok = awal ? keKasir(layananCms).filter((s) => s.audience === studio && awal.layanan.toLowerCase().includes(s.name.toLowerCase())) : [];
+    return { pria: [], wanita: [], [studio]: cocok.map((s) => ({ key: s.key, name: s.name, price: s.price, qty: 1 })) };
+  });
   const [cari, setCari] = useState("");
   const [kategori, setKategori] = useState<Record<Studio, string>>({ pria: "", wanita: "" });
-  const [pelanggan, setPelanggan] = useState("");
-  const [pakaiWa, setPakaiWa] = useState(false);
-  const [nomorWa, setNomorWa] = useState("");
+  const [pelanggan, setPelanggan] = useState(awal?.nama ?? "");
+  const [pakaiWa, setPakaiWa] = useState(!!awal?.wa);
+  const [nomorWa, setNomorWa] = useState(awal?.wa ?? "");
   const customerWa = pakaiWa ? normalisasiWa(nomorWa) : "";
   const waSalah = pakaiWa && !customerWa;
-  const [staf, setStaf] = useState<Record<Studio, string>>({ pria: "", wanita: "" });
+  const [staf, setStaf] = useState<Record<Studio, string>>({ pria: "", wanita: "", ...(awal ? { [studio]: awal.staffId } : {}) });
   const [bayar, setBayar] = useState<Bayar>("tunai");
   const [bagi, setBagi] = useState<{ type: GgsShare["type"]; value: string }>({ type: "persen", value: "" });
   const [diterima, setDiterima] = useState("");

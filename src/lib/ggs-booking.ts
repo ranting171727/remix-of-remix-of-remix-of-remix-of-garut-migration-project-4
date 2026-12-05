@@ -33,3 +33,18 @@ export function bookingAktif(b: GgsBooking) { return b.status !== "batal" && b.s
 export function pesanBooking(b: GgsBooking, staff: string) {
   return `Halo ${b.nama}, berikut booking ${b.studio === "pria" ? "GGS Barber" : "GGS Beauty"}:\n\n${b.jenis === "home" ? "Home Service" : "Datang ke studio"}\nTanggal: ${b.tanggal}\nJam: ${b.jam} WIB\nLayanan: ${b.layanan}${staff ? `\nKaryawan: ${staff}` : ""}${b.alamat ? `\nAlamat: ${b.alamat}` : ""}\nStatus: ${LABEL_BOOKING[b.status]}${b.catatan ? `\nCatatan: ${b.catatan}` : ""}\n\nTerima kasih.`;
 }
+/** Active bookings of the same studio, employee, date and hour as `b` (other than `b` itself). */
+export function bookingBentrok(rows: GgsBooking[], b: GgsBooking) {
+  if (!b.staffId || !bookingAktif(b)) return [];
+  return rows.filter((o) => o.id !== b.id && o.studio === b.studio && o.staffId === b.staffId && o.tanggal === b.tanggal && o.jam === b.jam && bookingAktif(o));
+}
+/** The seven dates (Monday first) of the week containing `tanggal` (YYYY-MM-DD). */
+export function mingguDari(tanggal: string) {
+  const d = new Date(`${tanggal}T00:00:00Z`);
+  const senin = new Date(d.getTime() - ((d.getUTCDay() + 6) % 7) * 86_400_000);
+  return Array.from({ length: 7 }, (_, i) => new Date(senin.getTime() + i * 86_400_000).toISOString().slice(0, 10));
+}
+/** IDs of new web bookings that were not in the previously seen set. */
+export function bookingWebBaru(rows: GgsBooking[], dilihat: Set<string>) {
+  return rows.filter((b) => b.sumber === "web" && b.status === "baru" && !dilihat.has(b.id)).map((b) => b.id);
+}

@@ -30,3 +30,4 @@
 - [x] GGS admin Diskon/Promo: formulir mudah, status jelas, cek tersambung ke web
 - [x] Periksa konten bawaan dan cara mempertahankan data asli saat remix melalui backup (remix tidak menyalin data; backup GGS bukan backup seluruh website)
 - [x] GGS admin: ikon bintang di kartu "Non tunai" diganti ikon kode QR
+- [x] GGS Booking: kalender mingguan, notifikasi booking web, peringatan bentrok, tombol Ke Kasir

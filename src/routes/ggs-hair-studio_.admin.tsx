@@ -109,6 +109,7 @@ function EditorGgs() {
   const keluar = useServerFn(keluarAdminGgs);
   const [tab, setTab] = useState<MenuId>("kasir");
   const [studio, setStudio] = useState<Studio>("pria");
+  const [dariBooking, setDariBooking] = useState<{ id: string; awal: { nama: string; wa: string; staffId: string; layanan: string } } | null>(null);
   const [subKaryawan, setSubKaryawan] = useState<"status" | "jadwal">("status");
   const warna = STUDIO.find((t) => t.id === studio) ?? STUDIO[0]!;
   const [open, setOpen] = useState(false); // phone and tablet drawer
@@ -194,7 +195,7 @@ function EditorGgs() {
               </button>
             ))}
           </div>
-          {tab === "booking" || tab === "home-service" ? <BookingGgs key={tab + studio} studio={studio} jenis={tab === "home-service" ? "home" : "studio"} layananCms={layananCms} /> : tab === "kasir" ? <KasirGgs studio={studio} diskon={diskon} layananCms={layananCms} /> : tab === "bagi" ? <BagiHasilGgs studio={studio} /> : q.isLoading ? <p>Memuat…</p> : q.isError ? <p role="alert">Data belum bisa dimuat. Muat ulang halaman.</p> : tab === "karyawan" ? (<>
+          {tab === "booking" || tab === "home-service" ? <BookingGgs key={tab + studio} studio={studio} jenis={tab === "home-service" ? "home" : "studio"} layananCms={layananCms} onKeKasir={(b) => { setDariBooking({ id: b.id, awal: { nama: b.nama, wa: b.wa, staffId: b.staffId, layanan: b.layanan } }); setStudio(b.studio); setTab("kasir"); }} /> : tab === "kasir" ? <KasirGgs key={dariBooking?.id ?? "kasir"} studio={studio} diskon={diskon} layananCms={layananCms} awal={dariBooking?.awal} /> : tab === "bagi" ? <BagiHasilGgs studio={studio} /> : q.isLoading ? <p>Memuat…</p> : q.isError ? <p role="alert">Data belum bisa dimuat. Muat ulang halaman.</p> : tab === "karyawan" ? (<>
             {row("jadwal")?.updatedAt && <p className="mb-3 text-xs text-muted-foreground" role="status">Jadwal tersimpan · {new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", dateStyle: "medium", timeStyle: "short" }).format(new Date(row("jadwal")?.updatedAt ?? ""))}</p>}
             <div className="mb-4 grid w-full max-w-lg grid-cols-2 overflow-hidden rounded-lg border border-[#d8c9b8] bg-white text-sm font-semibold" role="tablist" aria-label="Bagian karyawan">
               {([["status", "Hari ini · penuh / kosong"], ["jadwal", "Jadwal tetap"]] as const).map(([id, l]) => (
